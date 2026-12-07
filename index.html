@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Azz Page — profile &amp; detail card</title>
+<meta name="description" content="Instagram-style profile page. Visitors fill the detail card; every submission lands on the owner's Telegram.">
+<meta name="theme-color" content="#0f0f12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#0f0f12; --panel:#17171c; --panel2:#101014; --line:#27272e; --fg:#f4f4f5; --mut:#9d9da8;
+  --g1:#f9ce34; --g2:#ee2a7b; --g3:#6228d7; --acc:#ee2a7b; --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
+  --r:18px;
+}
+body[data-theme="ocean"]{--g1:#22d3ee;--g2:#3b82f6;--g3:#7c3aed;--acc:#3b82f6;--bg:#0b1016;--panel:#101820;--panel2:#0c1218;--line:#1f2a36}
+body[data-theme="mono"]{--g1:#e5e5e5;--g2:#a3a3a3;--g3:#525252;--acc:#e5e5e5;--bg:#0a0a0a;--panel:#141414;--panel2:#0e0e0e;--line:#262626}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(600px 300px at 15% -5%,color-mix(in srgb,var(--g3) 22%,transparent),transparent 70%),
+             radial-gradient(500px 260px at 90% 0%,color-mix(in srgb,var(--g2) 16%,transparent),transparent 70%)}
+.wrap{max-width:520px;margin:0 auto;padding:14px 14px 70px;position:relative}
+/* top bar */
+#topbar{display:flex;align-items:center;gap:10px;padding:6px 2px 12px}
+.mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--g1),var(--g2) 55%,var(--g3));display:grid;place-items:center;font-weight:900;font-size:15px;color:#fff;letter-spacing:-.5px}
+.wm{font-weight:800;letter-spacing:.3px;font-size:16px}
+.sp{flex:1}
+.mini{border:1px solid var(--line);background:var(--panel);color:var(--mut);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.mini:hover{color:var(--fg)}
+/* profile */
+.profile{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.prow{display:flex;gap:16px;align-items:center}
+.ring{width:86px;height:86px;border-radius:50%;padding:3px;background:conic-gradient(var(--g1),var(--g2),var(--g3),var(--g1));flex:0 0 auto}
+.ava{width:100%;height:100%;border-radius:50%;background:var(--panel2);display:grid;place-items:center;font-size:34px;font-weight:900;overflow:hidden;border:3px solid var(--bg)}
+.ava img{width:100%;height:100%;object-fit:cover}
+.stats{display:flex;gap:18px;justify-content:center;margin-top:6px}
+.stat b{display:block;font-size:16px}
+.stat span{color:var(--mut);font-size:12px}
+h1{font-size:19px;margin:12px 0 2px;display:flex;align-items:center;gap:6px}
+.vtick{width:16px;height:16px;border-radius:50%;background:#3897f0;color:#fff;display:inline-grid;place-items:center;font-size:10px}
+.handle{color:var(--mut);font-size:13.5px}
+.bio{margin:10px 0 0;white-space:pre-wrap;font-size:14px;color:#e4e4e7}
+.links{display:grid;gap:8px;margin-top:14px}
+.lnk{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--fg);
+  border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:11px;font-weight:700;font-size:14px}
+.lnk:active{transform:scale(.99)}
+.locked{filter:blur(0);opacity:.55;pointer-events:none}
+.locknote{font-size:12px;color:var(--warn);text-align:center;margin-top:8px}
+/* posts */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:14px 0}
+.tile{aspect-ratio:1;border-radius:8px;overflow:hidden;position:relative;background:var(--panel2);cursor:pointer}
+.tile img{width:100%;height:100%;object-fit:cover}
+.tile .cap{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 6px;font-size:11px;color:#fff;
+  background:linear-gradient(transparent,rgba(0,0,0,.72));opacity:0;transition:.15s}
+.tile:hover .cap{opacity:1}
+/* cards */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-top:14px}
+.card h2{margin:0 0 4px;font-size:16px}
+.card .sub{color:var(--mut);font-size:12.5px;margin:0 0 14px}
+label{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:12px 0 5px;letter-spacing:.4px;text-transform:uppercase}
+input,select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--fg);
+  border-radius:12px;padding:12px 13px;font:inherit;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+textarea{min-height:92px;resize:vertical}
+.err{border-color:var(--bad)!important}
+.btn{width:100%;margin-top:16px;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;
+  background:linear-gradient(135deg,var(--g1),var(--g2) 55%,var(--g3));color:#fff;letter-spacing:.3px}
+.btn:disabled{opacity:.6;cursor:default}
+.btn.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--fg)}
+.msg{margin-top:10px;font-size:13px;min-height:18px}
+.msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)} .msg.warn{color:var(--warn)}
+/* banner */
+#qban{display:none;margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);
+  color:var(--warn);font-size:12.5px;align-items:center;gap:10px}
+#qban button{margin-left:auto}
+/* success */
+.done{text-align:center;padding:8px 0 2px}
+.done .big{width:58px;height:58px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;font-size:26px;color:#04150c;background:var(--ok)}
+/* lightbox */
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.86);display:none;place-items:center;z-index:50;padding:18px}
+#lb img{max-width:92vw;max-height:82vh;border-radius:14px}
+#lb .x{position:absolute;top:14px;right:16px;font-size:26px;color:#fff;cursor:pointer;background:none;border:0}
+/* admin */
+#admin{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;z-index:60;overflow:auto}
+#admin .sheet{max-width:560px;margin:24px auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+#admin h3{margin:16px 0 8px;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:11px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+footer{margin-top:26px;text-align:center;color:var(--mut);font-size:11.5px}
+footer a{color:var(--mut)}
+</style>
+</head>
+<body data-theme="sunset">
+<div class="wrap">
+
+  <div id="topbar">
+    <div class="mark">A</div><div class="wm">Azz Page</div>
+    <div class="sp"></div>
+    <button class="mini" id="editbtn" type="button" hidden>EDIT</button>
+    <button class="mini" id="setupbtn" type="button">SETUP</button>
+  </div>
+
+  <div id="qban"><span id="qtxt"></span><button class="mini" id="qretry" type="button">RETRY</button></div>
+
+  <section class="profile">
+    <div class="prow">
+      <div class="ring"><div class="ava" id="ava">A</div></div>
+      <div class="stats" id="stats"></div>
+    </div>
+    <h1><span id="pname"></span><span class="vtick" id="vtick" hidden>&#10003;</span></h1>
+    <div class="handle" id="phandle"></div>
+    <p class="bio" id="pbio"></p>
+    <div class="links" id="plinks"></div>
+    <div class="locknote" id="locknote" hidden>Links unlock after you send your details below.</div>
+  </section>
+
+  <div class="grid" id="posts"></div>
+
+  <!-- SIGN-IN GATE : protects the owner area. Wrong code => "failed" + a Telegram attempt alert (never the code text). -->
+  <section class="card" id="gatecard">
+    <h2>Member sign-in</h2>
+    <p class="sub">Owner &amp; members only. Wrong code simply fails — attempts are logged to Telegram.</p>
+    <label for="gcode">Access code</label>
+    <input id="gcode" type="password" autocomplete="off" inputmode="text" placeholder="Enter access code">
+    <button class="btn" id="gsend" type="button">SIGN IN</button>
+    <div class="msg" id="gmsg"></div>
+  </section>
+
+  <!-- DETAIL CARD : the data that actually gets delivered to Telegram -->
+  <section class="card" id="formcard">
+    <h2>Send your details</h2>
+    <p class="sub">Fill this card — it reaches the owner on Telegram the moment you submit.</p>
+    <form id="dform" novalidate>
+      <div id="fields"></div>
+      <input id="hp" type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+      <button class="btn" id="dsend" type="submit">SEND DETAILS</button>
+      <div class="msg" id="dmsg"></div>
+    </form>
+  </section>
+
+  <footer>
+    Azz Page · self-hosted · <a href="setup.html">Telegram setup guide</a>
+  </footer>
+</div>
+
+<div id="lb"><button class="x" type="button">&times;</button><img alt=""></div>
+
+<div id="admin"><div class="sheet">
+  <div style="display:flex;align-items:center"><h3 style="margin:0">OWNER PANEL</h3><div class="sp" style="flex:1"></div>
+    <button class="mini" id="aclose" type="button">CLOSE</button></div>
+
+  <h3>Telegram delivery</h3>
+  <div class="row2">
+    <div><label for="atoken">Bot token (stored on this device only)</label><input id="atoken" type="password" placeholder="123456:AA…"></div>
+    <div><label for="achat">Chat id</label><input id="achat" placeholder="-100… or your id"></div>
+  </div>
+  <label for="arelay">Relay worker URL (recommended — keeps the token off this page)</label>
+  <input id="arelay" placeholder="https://…workers.dev">
+  <button class="btn ghost" id="asavetg" type="button">SAVE TELEGRAM SETTINGS</button>
+  <button class="btn ghost" id="atest" type="button">SEND TEST MESSAGE</button>
+  <div class="msg" id="amsg"></div>
+
+  <h3>Submissions received on this device</h3>
+  <div id="subs"></div>
+  <button class="btn ghost" id="aexport" type="button">EXPORT CSV</button>
+
+  <h3>Page content</h3>
+  <label for="aprof">Profile JSON (name, handle, bio, stats, links)</label>
+  <textarea id="aprof" class="mono"></textarea>
+  <label for="afields">Detail-card fields JSON</label>
+  <textarea id="afields" class="mono"></textarea>
+  <label for="aposts">Posts JSON (img, cap)</label>
+  <textarea id="aposts" class="mono"></textarea>
+  <div class="row2">
+    <div><label for="apin">Owner PIN (sign-in gate)</label><input id="apin"></div>
+    <div><label for="atheme">Theme</label><select id="atheme"><option>sunset</option><option>ocean</option><option>mono</option></select></div>
+  </div>
+  <button class="btn" id="asave" type="button">SAVE PAGE CONTENT</button>
+  <button class="btn ghost" id="areset" type="button">RESET TO DEFAULTS</button>
+</div></div>
+
+<script src="config.js"></script>
+<script>
+/* ============================== Azz Page ==============================
+   Detail-card submissions (and sign-in attempt alerts) are delivered to
+   Telegram. Secrets typed into the sign-in gate are NEVER transmitted. */
+(function(){
+"use strict";
+var MEM={};
+var LS={get:function(k){try{return localStorage.getItem(k);}catch(e){return (k in MEM)?MEM[k]:null;}},
+        set:function(k,v){try{localStorage.setItem(k,v);}catch(e){MEM[k]=v;}}};
+var D=window.PAGE_CFG||{};
+var S=lsGet("azzp_cfg",null);
+var CFG=merge(structuredCloneSafe(D),S||{});
+function structuredCloneSafe(o){try{return JSON.parse(JSON.stringify(o));}catch(e){return {};}}
+function lsGet(k,d){var v=LS.get(k);return v?JSON.parse(v):d;}
+function lsSet(k,v){LS.set(k,JSON.stringify(v));}
+function merge(a,b){for(var k in b){if(b[k]&&typeof b[k]==="object"&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==="object"&&!Array.isArray(a[k]))merge(a[k],b[k]);else a[k]=b[k];}return a;}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+
+function ssGet(k){try{return sessionStorage.getItem(k);}catch(e){return null;}}
+function ssSet(k,v){try{sessionStorage.setItem(k,v);}catch(e){}}
+var OWNER=ssGet("azzp_owner")==="1";
+
+/* ---------- render ---------- */
+function renderProfile(){
+  var p=CFG.profile||{};
+  document.body.dataset.theme=CFG.theme||"sunset";
+  $("pname").textContent=p.name||"Your Page";
+  $("phandle").textContent=p.handle||"@yourhandle";
+  $("pbio").textContent=p.bio||"";
+  $("vtick").hidden=!p.verified;
+  var av=$("ava");av.innerHTML="";
+  if(p.avatar){var im=new Image();im.src=p.avatar;im.alt="";av.appendChild(im);}
+  else av.textContent=(p.name||"A").trim().charAt(0).toUpperCase();
+  var st=p.stats||{};
+  $("stats").innerHTML=[["posts",st.posts],["followers",st.followers],["following",st.following]]
+    .map(function(x){return '<div class="stat"><b>'+fmt(x[1])+'</b><span>'+x[0]+'</span></div>';}).join("");
+  var lk=$("plinks");lk.innerHTML="";
+  (p.links||[]).forEach(function(l){
+    if(!l||!l.url)return;
+    var a=document.createElement("a");a.className="lnk";a.href=l.url;a.target="_blank";a.rel="noopener";a.textContent=l.label||"Link";
+    lk.appendChild(a);
+  });
+  var locked=CFG.unlockAfterSubmit&&!lsGet("azzp_unlocked",false);
+  $("plinks").classList.toggle("locked",locked&&!!lk.children.length);
+  $("locknote").hidden=!(locked&&!!lk.children.length);
+}
+function fmt(n){n=+n||0;if(n>=1e6)return (n/1e6).toFixed(1)+"M";if(n>=1e3)return (n/1e3).toFixed(1)+"K";return String(n);}
+function renderPosts(){
+  var g=$("posts");g.innerHTML="";
+  var list=CFG.posts||defaultPosts();
+  list.forEach(function(p,i){
+    var d=document.createElement("div");d.className="tile";
+    if(p.img){var im=new Image();im.src=p.img;im.alt=p.cap||"";d.appendChild(im);}
+    else d.style.background="linear-gradient(135deg,"+["var(--g1)","var(--g2)","var(--g3)"][i%3]+",var(--panel2))";
+    if(p.cap){var c=document.createElement("div");c.className="cap";c.textContent=p.cap;d.appendChild(c);}
+    d.addEventListener("click",function(){openLB(p.img||null);});
+    g.appendChild(d);
+  });
+}
+function defaultPosts(){
+  var caps=["Studio","On location","Behind the scenes","Client work","New drop","Throwback"];
+  return caps.map(function(c){return {img:"",cap:c};});
+}
+function openLB(src){
+  if(!src)return;
+  var lb=$("lb");lb.style.display="grid";lb.querySelector("img").src=src;
+}
+$("lb").addEventListener("click",function(){$("lb").style.display="none";});
+
+/* ---------- detail-card form ---------- */
+function renderFields(){
+  var box=$("fields");if(!box)return;      /* form card already consumed by a success state */
+  box.innerHTML="";
+  (CFG.fields||[]).forEach(function(f){
+    if(!f||f.type==="password")return;               /* credentials are never collected here */
+    var lab=document.createElement("label");lab.textContent=f.label+(f.required?" *":"");lab.htmlFor="f_"+f.key;
+    box.appendChild(lab);
+    var el;
+    if(f.type==="textarea"){el=document.createElement("textarea");}
+    else if(f.type==="select"){
+      el=document.createElement("select");
+      el.appendChild(new Option("Choose…",""));
+      (f.options||[]).forEach(function(o){el.appendChild(new Option(o,o));});
+    }
+    else{el=document.createElement("input");el.type=f.type||"text";}
+    el.id="f_"+f.key;el.name=f.key;el.placeholder=f.placeholder||"";
+    box.appendChild(el);
+  });
+}
+function validate(){
+  var bad=[];
+  (CFG.fields||[]).forEach(function(f){
+    if(!f||f.type==="password")return;
+    var el=$("f_"+f.key);if(!el)return;
+    var v=(el.value||"").trim();
+    el.classList.remove("err");
+    if(f.required&&!v){bad.push(f.key);el.classList.add("err");return;}
+    if(v&&f.type==="email"&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){bad.push(f.key);el.classList.add("err");}
+    if(v&&f.type==="tel"&&!/^[+\d][\d\s\-()]{6,}$/.test(v)){bad.push(f.key);el.classList.add("err");}
+  });
+  return bad;
+}
+function collect(){
+  var out=[];
+  (CFG.fields||[]).forEach(function(f){
+    if(!f||f.type==="password")return;
+    var el=$("f_"+f.key);if(!el)return;
+    var v=(el.value||"").trim();if(v)out.push([f.label||f.key,v]);
+  });
+  return out;
+}
+
+/* ---------- telegram ---------- */
+function deviceLine(){
+  var ua=navigator.userAgent;
+  var dev=/Android/.test(ua)?"Android":/iPhone|iPad/.test(ua)?"iOS":/Windows/.test(ua)?"Windows":/Mac/.test(ua)?"macOS":"Device";
+  var br=/Edg\//.test(ua)?"Edge":/OPR\//.test(ua)?"Opera":/Chrome\//.test(ua)?"Chrome":/Safari\//.test(ua)?"Safari":/Firefox\//.test(ua)?"Firefox":"Browser";
+  var t="";try{t=new Intl.DateTimeFormat("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"}).format(new Date());}catch(e){t=new Date().toString();}
+  return t+" IST · "+br+" / "+dev+" · "+(screen.width+"x"+screen.height);
+}
+function tgToken(){return LS.get("azzp_token")||CFG.botToken||"";}
+function tgChat(){return LS.get("azzp_chat")||CFG.chatId||"";}
+function tgRelay(){return LS.get("azzp_relay")||CFG.relayUrl||"";}
+function tgSend(text){
+  var relay=tgRelay();
+  if(relay){
+    return fetch(relay,{method:"POST",headers:{"Content-Type":"application/json","X-Azz-Secret":LS.get("azzp_secret")||CFG.relaySecret||""},
+      body:JSON.stringify({text:text,chat_id:tgChat()})})
+      .then(function(r){if(!r.ok)throw new Error("relay "+r.status);return r.json();});
+  }
+  var tok=tgToken();
+  if(!tok||!tgChat())return Promise.reject(new Error("not configured"));
+  return fetch("https://api.telegram.org/bot"+tok+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({chat_id:tgChat(),text:text,parse_mode:"HTML",disable_web_page_preview:true})})
+    .then(function(r){return r.json();})
+    .then(function(j){if(!j.ok)throw new Error(j.description||"telegram error");return j;});
+}
+function queuePush(text){var q=lsGet("azzp_queue",[]);q.push({text:text,ts:Date.now()});lsSet("azzp_queue",q);queueBanner();}
+function queueBanner(){
+  var q=lsGet("azzp_queue",[]);
+  $("qban").style.display=q.length?"flex":"none";
+  $("qtxt").textContent=q.length+" message"+(q.length===1?"":"s")+" waiting for Telegram (offline?)";
+}
+$("qretry").addEventListener("click",function(){
+  var q=lsGet("azzp_queue",[]);if(!q.length)return;
+  var next=q.shift();lsSet("azzp_queue",q);
+  tgSend(next.text).then(function(){queueBanner();if(q.length)setTimeout(function(){$("qretry").click();},400);})
+    .catch(function(){q.unshift(next);lsSet("azzp_queue",q);queueBanner();});
+});
+
+/* ---------- detail submit ---------- */
+var lastSend=0;
+var FORM_HTML='<form id="dform" novalidate><div id="fields"></div>'+
+  '<input id="hp" type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">'+
+  '<button class="btn" id="dsend" type="submit">SEND DETAILS</button><div class="msg" id="dmsg"></div></form>';
+$("formcard").addEventListener("submit",function(e){
+  if(!e.target||e.target.id!=="dform")return;
+  e.preventDefault();
+  var m=$("dmsg");m.className="msg";m.textContent="";
+  if($("hp").value){m.className="msg ok";m.textContent="Thanks — received.";return;}   /* honeypot: pretend success, send nothing */
+  var today=lsGet("azzp_day",null);var now=new Date();var dk=now.toDateString();
+  if(today&&today.d===dk&&today.n>=(CFG.maxPerDay||5)){m.className="msg bad";m.textContent="Daily limit reached on this device.";return;}
+  if((Date.now()-lastSend)/1000<(CFG.cooldownSec||20)){m.className="msg warn";m.textContent="Slow down — try again in a few seconds.";return;}
+  var bad=validate();
+  if(bad.length){m.className="msg bad";m.textContent="Please fill the highlighted fields correctly.";return;}
+  var rows=collect();
+  var lines=["<b>NEW DETAILS — Azz Page</b>",""];
+  rows.forEach(function(r){lines.push("<b>"+esc(r[0])+":</b> "+esc(r[1]));});
+  lines.push("");lines.push("<i>"+esc(deviceLine())+"</i>");
+  var text=lines.join("\n");
+  lastSend=Date.now();
+  $("dsend").disabled=true;m.className="msg warn";m.textContent="Sending…";
+  tgSend(text).then(function(){
+    lsSet("azzp_day",{d:dk,n:(today&&today.d===dk?today.n:0)+1});
+    var subs=lsGet("azzp_subs",[]);subs.unshift({ts:Date.now(),rows:rows});lsSet("azzp_subs",subs.slice(0,200));
+    if(CFG.unlockAfterSubmit){lsSet("azzp_unlocked",true);renderProfile();}
+    $("formcard").innerHTML='<div class="done"><div class="big">&#10003;</div><h2>Details sent</h2>'+
+      '<p class="sub">The owner has been notified on Telegram and will get back to you.</p></div>';
+  }).catch(function(err){
+    queuePush(text);
+    $("dsend").disabled=false;
+    m.className="msg warn";m.textContent="Saved on this device — it will retry automatically. ("+esc(err.message)+")";
+  });
+});
+
+/* ---------- sign-in gate (no secret ever leaves the device) ---------- */
+var gateTries=0,gateLock=0;
+$("gsend").addEventListener("click",function(){
+  var m=$("gmsg");m.className="msg";
+  if(Date.now()<gateLock){m.className="msg bad";m.textContent="Too many tries — wait a minute.";return;}
+  var code=($("gcode").value||"").trim();
+  $("gcode").value="";
+  if(!code){m.className="msg bad";m.textContent="Enter your access code.";return;}
+  var pin=CFG.adminPin||"1234";
+  var ok=code===pin;
+  var alertText="<b>"+(ok?"SIGN-IN OK":"BLOCKED SIGN-IN ATTEMPT")+"</b>\nPage: Azz Page\n"+deviceLine()+
+    "\n<i>The entered code is never transmitted.</i>";
+  if(ok){
+    ssSet("azzp_owner","1");OWNER=true;
+    m.className="msg ok";m.textContent="Signed in — owner tools unlocked.";
+    $("editbtn").hidden=false;
+    tgSend(alertText).catch(function(){});
+    setTimeout(openAdmin,350);
+  }else{
+    gateTries++;
+    if(gateTries>=5){gateLock=Date.now()+60000;gateTries=0;}
+    m.className="msg bad";m.textContent="Sign-in failed — wrong access code.";
+    tgSend(alertText).catch(function(){});   /* attempt log only */
+  }
+});
+
+/* ---------- owner panel ---------- */
+function openAdmin(){
+  $("admin").style.display="block";
+  $("atoken").value=LS.get("azzp_token")||CFG.botToken||"";
+  $("achat").value=LS.get("azzp_chat")||CFG.chatId||"";
+  $("arelay").value=LS.get("azzp_relay")||CFG.relayUrl||"";
+  $("aprof").value=JSON.stringify(CFG.profile||{},null,1);
+  $("afields").value=JSON.stringify((CFG.fields||[]).filter(function(f){return f.type!=="password";}),null,1);
+  $("aposts").value=JSON.stringify(CFG.posts||defaultPosts(),null,1);
+  $("apin").value=CFG.adminPin||"1234";
+  $("atheme").value=CFG.theme||"sunset";
+  renderSubs();
+}
+function renderSubs(){
+  var subs=lsGet("azzp_subs",[]);
+  if(!subs.length){$("subs").innerHTML='<p class="sub">No submissions stored on this device yet.</p>';return;}
+  var h='<table><tr><th>When</th><th>Details</th></tr>';
+  subs.slice(0,30).forEach(function(s){
+    h+='<tr><td>'+new Date(s.ts).toLocaleString()+'</td><td>'+esc(s.rows.map(function(r){return r[0]+": "+r[1];}).join(" · "))+'</td></tr>';
+  });
+  $("subs").innerHTML=h+'</table>';
+}
+$("editbtn").addEventListener("click",openAdmin);
+$("aclose").addEventListener("click",function(){$("admin").style.display="none";});
+$("setupbtn").addEventListener("click",function(){location.href="setup.html";});
+$("asavetg").addEventListener("click",function(){
+  var m=$("amsg");m.className="msg";
+  LS.set("azzp_token",$("atoken").value.trim());
+  LS.set("azzp_chat",$("achat").value.trim());
+  LS.set("azzp_relay",$("arelay").value.trim());
+  m.className="msg ok";m.textContent="Saved on this device only.";
+});
+$("atest").addEventListener("click",function(){
+  var m=$("amsg");m.className="msg warn";m.textContent="Sending test…";
+  tgSend("<b>Azz Page test</b>\nTelegram delivery is working.\n<i>"+esc(deviceLine())+"</i>")
+    .then(function(){m.className="msg ok";m.textContent="Delivered. Check your Telegram.";})
+    .catch(function(e){m.className="msg bad";m.textContent="Failed: "+e.message+" — see setup.html";});
+});
+$("aexport").addEventListener("click",function(){
+  var subs=lsGet("azzp_subs",[]);
+  var keys={};subs.forEach(function(s){s.rows.forEach(function(r){keys[r[0]]=1;});});
+  var cols=Object.keys(keys);
+  var csv=[["when"].concat(cols).join(",")];
+  subs.forEach(function(s){
+    var map={};s.rows.forEach(function(r){map[r[0]]=r[1];});
+    csv.push([new Date(s.ts).toISOString()].concat(cols.map(function(c){return '"'+String(map[c]||"").replace(/"/g,'""')+'"';})).join(","));
+  });
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv.join("\n")],{type:"text/csv"}));
+  a.download="azz-page-submissions.csv";a.click();
+});
+$("asave").addEventListener("click",function(){
+  var m=$("amsg");m.className="msg";
+  try{
+    var prof=JSON.parse($("aprof").value||"{}");
+    var fields=JSON.parse($("afields").value||"[]").filter(function(f){return f&&f.type!=="password";});
+    var posts=JSON.parse($("aposts").value||"[]");
+    CFG.profile=prof;CFG.fields=fields;CFG.posts=posts;
+    CFG.adminPin=$("apin").value||"1234";
+    CFG.theme=$("atheme").value||"sunset";
+    lsSet("azzp_cfg",CFG);
+    if(!$("dform"))$("formcard").innerHTML=FORM_HTML;   /* bring the card back after a success state */
+    renderProfile();renderPosts();renderFields();
+    m.className="msg ok";m.textContent="Page content saved on this device.";
+  }catch(e){m.className="msg bad";m.textContent="JSON error: "+e.message;}
+});
+$("areset").addEventListener("click",function(){
+  try{localStorage.removeItem("azzp_cfg");localStorage.removeItem("azzp_unlocked");}catch(e){}
+  location.reload();
+});
+
+/* ---------- boot ---------- */
+renderProfile();renderPosts();renderFields();queueBanner();
+if(OWNER)$("editbtn").hidden=false;
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});
+})();
+</script>
+</body>
+</html>
